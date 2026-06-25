@@ -1,8 +1,10 @@
-import { supabase } from './supabase';
+import { ItemDAO, CategoryDAO } from './dao';
+import { getCurrentUser } from './authService';
+import { generateId } from './database';
 import type { Item, FilterOptions } from '../types';
 
 /**
- * 物品服务
+ * 物品服务（本地版本）
  */
 
 // 发布物品
@@ -17,37 +19,22 @@ export const createItem = async (itemData: {
   target_region?: string;
 }): Promise<{ success: boolean; itemId?: string; error?: string }> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
+    const { user, error } = await getCurrentUser();
+    if (error || !user) {
       return { success: false, error: '请先登录' };
     }
 
-    const { data, error } = await supabase
-      .from('items')
-      .insert({
-        user_id: user.id,
-        name: itemData.name,
-        description: itemData.description,
-        category_id: itemData.category_id,
-        images: itemData.images,
-        value_reference: itemData.value_reference,
-        condition: itemData.condition,
-        exchange_preferences: itemData.exchange_preferences,
-        target_region: itemData.target_region,
-        status: 'pending_review',
-      })
-      .select('id')
-      .single();
+    const itemId = generateId();
+    await ItemDAO.create({
+      id: itemId,
+      user_id: user.id,
+      ...itemData,
+    });
 
-    if (error) {
-      console.error('发布物品失败:', error);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true, itemId: data.id };
+    return { success: true, itemId };
   } catch (err) {
     console.error('发布物品异常:', err);
-    return { success: false, error: '网络错误，请重试' };
+    return { success: false, error: '发布失败，请重试' };
   }
 };
 
@@ -58,81 +45,60 @@ export const getItems = async (
   offset = 0
 ): Promise<{ data?: Item[]; error?: string }> => {
   try {
-    let query = supabase
-      .from('items_with_user')
-      .select('*')
-      .eq('status', 'active');
+    let items: any[];
 
-    // 应用筛选条件
+    if (filters?.category_id) {
+      // 按分类筛选
+      items = await ItemDAO.findActiveItems(filters.category_id, limit);
+    } else {
+      // 获取所有活跃物品
+      items = await ItemDAO.findActiveItems(undefined, limit + offset);
+    }
+
+    // 应用其他筛选条件
     if (filters) {
-      if (filters.category_id) {
-        query = query.eq('category_id', filters.category_id);
-      }
-
       if (filters.region) {
-        query = query.ilike('target_region', `%${filters.region}%`);
+        items = items.filter(item => 
+          item.target_region?.includes(filters.region!)
+        );
       }
 
       if (filters.value_min) {
-        query = query.gte('value_reference', filters.value_min);
+        items = items.filter(item => 
+          item.value_reference >= filters.value_min!
+        );
       }
 
       if (filters.value_max) {
-        query = query.lte('value_reference', filters.value_max);
-      }
-
-      if (filters.time_range) {
-        const now = new Date();
-        let dateFilter = new Date();
-
-        switch (filters.time_range) {
-          case '1d':
-            dateFilter.setDate(now.getDate() - 1);
-            break;
-          case '7d':
-            dateFilter.setDate(now.getDate() - 7);
-            break;
-          case '30d':
-            dateFilter.setDate(now.getDate() - 30);
-            break;
-        }
-
-        query = query.gte('created_at', dateFilter.toISOString());
+        items = items.filter(item => 
+          item.value_reference <= filters.value_max!
+        );
       }
     }
 
-    const { data, error } = await query
-      .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1);
+    // 分页
+    const paginatedItems = items.slice(offset, offset + limit);
 
-    if (error) {
-      return { error: error.message };
-    }
-
-    return { data: data as Item[] };
+    return { data: paginatedItems };
   } catch (err) {
     console.error('获取物品列表异常:', err);
-    return { error: '网络错误' };
+    return { error: '加载失败' };
   }
 };
 
 // 获取物品详情
 export const getItemById = async (itemId: string): Promise<{ data?: Item; error?: string }> => {
   try {
-    const { data, error } = await supabase
-      .from('items_with_user')
-      .select('*')
-      .eq('id', itemId)
-      .single();
-
-    if (error) {
-      return { error: error.message };
+    const item = await ItemDAO.findById(itemId);
+    
+    if (!item) {
+      return { error: '物品不存在' };
     }
 
-    return { data: data as Item };
+    return { data: item };
   } catch (err) {
     console.error('获取物品详情异常:', err);
-    return { error: '网络错误' };
+    return { error: '加载失败' };
   }
 };
 
@@ -143,32 +109,20 @@ export const getMyItems = async (
   offset = 0
 ): Promise<{ data?: Item[]; error?: string }> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
+    const { user, error } = await getCurrentUser();
+    if (error || !user) {
       return { error: '请先登录' };
     }
 
-    let query = supabase
-      .from('items')
-      .select('*')
-      .eq('user_id', user.id);
+    const items = await ItemDAO.findByUserId(user.id, status === 'all' ? undefined : status);
+    
+    // 分页
+    const paginatedItems = items.slice(offset, offset + limit);
 
-    if (status && status !== 'all') {
-      query = query.eq('status', status);
-    }
-
-    const { data, error } = await query
-      .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1);
-
-    if (error) {
-      return { error: error.message };
-    }
-
-    return { data: data as Item[] };
+    return { data: paginatedItems };
   } catch (err) {
     console.error('获取我的物品异常:', err);
-    return { error: '网络错误' };
+    return { error: '加载失败' };
   }
 };
 
@@ -178,53 +132,36 @@ export const updateItem = async (
   updates: Partial<Item>
 ): Promise<{ success: boolean; error?: string }> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
+    const { user, error } = await getCurrentUser();
+    if (error || !user) {
       return { success: false, error: '请先登录' };
     }
 
     // 验证权限
-    const { data: item } = await supabase
-      .from('items')
-      .select('user_id')
-      .eq('id', itemId)
-      .single();
-
+    const item = await ItemDAO.findById(itemId);
     if (!item || item.user_id !== user.id) {
       return { success: false, error: '无权修改此物品' };
     }
 
-    const { error } = await supabase
-      .from('items')
-      .update(updates)
-      .eq('id', itemId);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
+    await ItemDAO.update(itemId, updates);
 
     return { success: true };
   } catch (err) {
     console.error('更新物品异常:', err);
-    return { success: false, error: '网络错误' };
+    return { success: false, error: '更新失败' };
   }
 };
 
 // 删除物品
 export const deleteItem = async (itemId: string): Promise<{ success: boolean; error?: string }> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
+    const { user, error } = await getCurrentUser();
+    if (error || !user) {
       return { success: false, error: '请先登录' };
     }
 
     // 验证权限
-    const { data: item } = await supabase
-      .from('items')
-      .select('user_id, status')
-      .eq('id', itemId)
-      .single();
-
+    const item = await ItemDAO.findById(itemId);
     if (!item || item.user_id !== user.id) {
       return { success: false, error: '无权删除此物品' };
     }
@@ -234,151 +171,79 @@ export const deleteItem = async (itemId: string): Promise<{ success: boolean; er
       return { success: false, error: '交换中的物品不能删除' };
     }
 
-    const { error } = await supabase
-      .from('items')
-      .delete()
-      .eq('id', itemId);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
+    await ItemDAO.delete(itemId);
 
     return { success: true };
   } catch (err) {
     console.error('删除物品异常:', err);
-    return { success: false, error: '网络错误' };
+    return { success: false, error: '删除失败' };
   }
 };
 
 // 下架物品
 export const deactivateItem = async (itemId: string): Promise<{ success: boolean; error?: string }> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return { success: false, error: '请先登录' };
-    }
-
-    const { error } = await supabase
-      .from('items')
-      .update({ status: 'inactive' })
-      .eq('id', itemId)
-      .eq('user_id', user.id);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
+    await ItemDAO.updateStatus(itemId, 'inactive');
     return { success: true };
   } catch (err) {
     console.error('下架物品异常:', err);
-    return { success: false, error: '网络错误' };
+    return { success: false, error: '操作失败' };
   }
 };
 
 // 重新上架物品
 export const reactivateItem = async (itemId: string): Promise<{ success: boolean; error?: string }> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return { success: false, error: '请先登录' };
-    }
-
-    const { error } = await supabase
-      .from('items')
-      .update({ status: 'active' })
-      .eq('id', itemId)
-      .eq('user_id', user.id);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
+    await ItemDAO.updateStatus(itemId, 'active');
     return { success: true };
   } catch (err) {
     console.error('重新上架物品异常:', err);
-    return { success: false, error: '网络错误' };
+    return { success: false, error: '操作失败' };
   }
 };
 
-// 上传图片到 Supabase Storage
+// 上传图片（本地版本使用 base64 或本地路径）
 export const uploadImage = async (
-  file: File | Blob,
+  file: any,
   fileName: string
 ): Promise<{ url?: string; error?: string }> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return { error: '请先登录' };
+    // 本地版本：返回文件的 base64 或本地 URI
+    // 实际项目中可以使用 react-native-fs 保存到本地存储
+    console.log('📸 图片上传（本地模式）:', fileName);
+    
+    // 如果是 File 对象，转换为 base64
+    if (file instanceof File) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          resolve({ url: reader.result as string });
+        };
+        reader.readAsDataURL(file);
+      });
     }
-
-    const fileExt = fileName.split('.').pop();
-    const filePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from('item-images')
-      .upload(filePath, file);
-
-    if (uploadError) {
-      return { error: uploadError.message };
-    }
-
-    // 获取公开URL
-    const { data: { publicUrl } } = supabase.storage
-      .from('item-images')
-      .getPublicUrl(filePath);
-
-    return { url: publicUrl };
+    
+    // 否则直接返回文件路径
+    return { url: typeof file === 'string' ? file : undefined };
   } catch (err) {
     console.error('上传图片异常:', err);
-    return { error: '网络错误' };
+    return { error: '上传失败' };
   }
 };
 
-// 删除图片
+// 删除图片（本地版本无需操作）
 export const deleteImage = async (imageUrl: string): Promise<{ success: boolean; error?: string }> => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return { success: false, error: '请先登录' };
-    }
-
-    // 从URL提取文件路径
-    const urlParts = imageUrl.split('/');
-    const fileName = urlParts[urlParts.length - 1];
-    const userId = urlParts[urlParts.length - 2];
-    const filePath = `${userId}/${fileName}`;
-
-    const { error } = await supabase.storage
-      .from('item-images')
-      .remove([filePath]);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    return { success: true };
-  } catch (err) {
-    console.error('删除图片异常:', err);
-    return { success: false, error: '网络错误' };
-  }
+  // 本地版本：不需要删除操作
+  return { success: true };
 };
 
 // 获取分类列表
 export const getCategories = async (): Promise<{ data?: any[]; error?: string }> => {
   try {
-    const { data, error } = await supabase
-      .from('categories')
-      .select('*')
-      .order('parent_id', { ascending: true })
-      .order('name', { ascending: true });
-
-    if (error) {
-      return { error: error.message };
-    }
-
-    return { data };
+    const categories = await CategoryDAO.findAll();
+    return { data: categories };
   } catch (err) {
     console.error('获取分类列表异常:', err);
-    return { error: '网络错误' };
+    return { error: '加载失败' };
   }
 };
