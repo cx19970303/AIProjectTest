@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f6f8;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 顶部导航 */
+        .top-bar {
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 10px 0;
+        }
+
+        .top-bar-content {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-bar a {
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .top-bar a:hover {
+            color: #1a8bcc;
+        }
+
+        .header {
+            background: #fff;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a8bcc;
+            cursor: pointer;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 50px 12px 20px;
+            border: 2px solid #1a8bcc;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #1a8bcc;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #1578b0;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-item > a {
+            color: #333;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-item:hover > a {
+            color: #1a8bcc;
+        }
+
+        /* 面包屑导航 */
+        .breadcrumb {
+            padding: 20px 0;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #1a8bcc;
+        }
+
+        .breadcrumb span {
+            margin: 0 10px;
+        }
+
+        /* 商品详情主体 */
+        .product-main {
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .product-gallery {
+            position: relative;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .thumbnail-list {
+            display: flex;
+            gap: 10px;
+        }
+
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .thumbnail.active {
+            border-color: #1a8bcc;
+        }
+
+        .product-details h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .price-section {
+            background: #f5f6f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .price-label {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .price {
+            color: #e64340;
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .original-price {
+            color: #999;
+            font-size: 18px;
+            text-decoration: line-through;
+            margin-left: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .info-label {
+            width: 100px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .color-options, .size-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .color-option, .size-option {
+            padding: 8px 20px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .color-option:hover, .size-option:hover {
+            border-color: #1a8bcc;
+        }
+
+        .color-option.selected, .size-option.selected {
+            border-color: #1a8bcc;
+            background: #1a8bcc;
+            color: #fff;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+            font-size: 18px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            border-color: #1a8bcc;
+            color: #1a8bcc;
+        }
+
+        .qty-input {
+            width: 60px;
+            height: 36px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-add-cart, .btn-buy-now {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add-cart {
+            background: #fff;
+            color: #1a8bcc;
+            border: 2px solid #1a8bcc;
+        }
+
+        .btn-add-cart:hover {
+            background: #f5f6f8;
+        }
+
+        .btn-buy-now {
+            background: #1a8bcc;
+            color: #fff;
+        }
+
+        .btn-buy-now:hover {
+            background: #1578b0;
+        }
+
+        /* 商品详情标签页 */
+        .detail-tabs {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .tab-header {
+            display: flex;
+            border-bottom: 2px solid #f5f6f8;
+        }
+
+        .tab-item {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-item.active {
+            color: #1a8bcc;
+            border-bottom-color: #1a8bcc;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            padding: 40px;
+            min-height: 400px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .detail-description {
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .detail-description p {
+            margin-bottom: 15px;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .spec-table tr {
+            border-bottom: 1px solid #f5f6f8;
+        }
+
+        .spec-table td {
+            padding: 15px;
+            font-size: 14px;
+        }
+
+        .spec-table td:first-child {
+            color: #999;
+            width: 150px;
+        }
+
+        /* 页脚 */
+        .footer {
+            background: #333;
+            color: #fff;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+
+        .footer-section h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .footer-section a {
+            display: block;
+            color: #ccc;
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #1a8bcc;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #555;
+            margin-top: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部工具栏 -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-content">
+                <a href="login.html">登录</a>
+                <a href="#">注册</a>
+                <a href="orders.html">我的订单</a>
+                <a href="cart.html">购物车</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 搜索导航区 -->
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo" onclick="window.location.href='mall-homepage.html'">🛍️ 商场</div>
+                <div class="search-box">
+                    <input type="text" placeholder="搜索商品...">
+                    <button class="search-btn">搜索</button>
+                </div>
+                <div class="nav-menu">
+                    <div class="nav-item">
+                        <a href="mall-homepage.html">首页</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">女装</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">男装</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">数码</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">家居</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">美妆</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 面包屑导航 -->
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="mall-homepage.html">首页</a>
+            <span>></span>
+            <a href="#">女装</a>
+            <span>></span>
+            <a href="#">连衣裙</a>
+            <span>></span>
+            商品详情
+        </div>
+    </div>
+
+    <!-- 商品详情主体 -->
+    <div class="container">
+        <div class="product-main">
+            <div class="product-gallery">
+                <div class="main-image">商品主图展示</div>
+                <div class="thumbnail-list">
+                    <div class="thumbnail active"></div>
+                    <div class="thumbnail"></div>
+                    <div class="thumbnail"></div>
+                    <div class="thumbnail"></div>
+                </div>
+            </div>
+
+            <div class="product-details">
+                <h1>时尚连衣裙夏季新款女士气质修身显瘦长裙</h1>
+                
+                <div class="price-section">
+                    <div class="price-label">促销价</div>
+                    <div>
+                        <span class="price">¥199</span>
+                        <span class="original-price">¥399</span>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">颜色</div>
+                    <div class="info-value">
+                        <div class="color-options">
+                            <div class="color-option selected">白色</div>
+                            <div class="color-option">黑色</div>
+                            <div class="color-option">粉色</div>
+                            <div class="color-option">蓝色</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">尺码</div>
+                    <div class="info-value">
+                        <div class="size-options">
+                            <div class="size-option">S</div>
+                            <div class="size-option selected">M</div>
+                            <div class="size-option">L</div>
+                            <div class="size-option">XL</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">数量</div>
+                    <div class="info-value">
+                        <div class="quantity-selector">
+                            <button class="qty-btn" onclick="changeQty(-1)">-</button>
+                            <input type="number" class="qty-input" value="1" min="1" id="quantity">
+                            <button class="qty-btn" onclick="changeQty(1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">库存</div>
+                    <div class="info-value">有货（剩余 256 件）</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">销量</div>
+                    <div class="info-value">已售 2345 件</div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-add-cart" onclick="addToCart()">加入购物车</button>
+                    <button class="btn-buy-now" onclick="buyNow()">立即购买</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商品详情标签页 -->
+        <div class="detail-tabs">
+            <div class="tab-header">
+                <div class="tab-item active" onclick="switchTab(0)">商品详情</div>
+                <div class="tab-item" onclick="switchTab(1)">规格参数</div>
+                <div class="tab-item" onclick="switchTab(2)">用户评价 (1234)</div>
+            </div>
+
+            <div class="tab-content">
+                <div class="tab-pane active">
+                    <div class="detail-description">
+                        <p><strong>商品介绍：</strong></p>
+                        <p>这款连衣裙采用优质面料，手感柔软舒适，透气性好。修身剪裁设计，完美展现女性优雅曲线。</p>
+                        <p><strong>产品特点：</strong></p>
+                        <p>• 精选面料：采用进口雪纺面料，轻薄透气</p>
+                        <p>• 精致工艺：走线工整，细节处理到位</p>
+                        <p>• 百搭款式：适合多种场合穿着</p>
+                        <p>• 多色可选：提供多种颜色选择</p>
+                        <p><strong>洗涤说明：</strong></p>
+                        <p>建议手洗或机洗轻柔模式，不可漂白，悬挂晾干，低温熨烫。</p>
+                    </div>
+                </div>
+
+                <div class="tab-pane">
+                    <table class="spec-table">
+                        <tr>
+                            <td>品牌</td>
+                            <td>FASHION</td>
+                        </tr>
+                        <tr>
+                            <td>材质</td>
+                            <td>聚酯纤维100%</td>
+                        </tr>
+                        <tr>
+                            <td>风格</td>
+                            <td>韩版</td>
+                        </tr>
+                        <tr>
+                            <td>版型</td>
+                            <td>修身型</td>
+                        </tr>
+                        <tr>
+                            <td>裙长</td>
+                            <td>中长裙</td>
+                        </tr>
+                        <tr>
+                            <td>袖长</td>
+                            <td>短袖</td>
+                        </tr>
+                        <tr>
+                            <td>适用季节</td>
+                            <td>夏季</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="tab-pane">
+                    <div class="detail-description">
+                        <p><strong>用户评价：</strong></p>
+                        <p>⭐⭐⭐⭐⭐ 质量很好，面料舒适，很满意！</p>
+                        <p>⭐⭐⭐⭐⭐ 版型不错，穿上很显身材，推荐购买。</p>
+                        <p>⭐⭐⭐⭐ 颜色和图片一致，就是物流有点慢。</p>
+                        <p>⭐⭐⭐⭐⭐ 性价比很高，值得购买！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>关于我们</h3>
+                    <a href="#">公司简介</a>
+                    <a href="#">联系我们</a>
+                    <a href="#">加入我们</a>
+                </div>
+                <div class="footer-section">
+                    <h3>帮助中心</h3>
+                    <a href="#">购物指南</a>
+                    <a href="#">支付方式</a>
+                    <a href="#">配送说明</a>
+                </div>
+                <div class="footer-section">
+                    <h3>售后服务</h3>
+                    <a href="#">退换货政策</a>
+                    <a href="#">退款说明</a>
+                    <a href="#">常见问题</a>
+                </div>
+                <div class="footer-section">
+                    <h3>联系方式</h3>
+                    <a href="#">客服热线：400-xxx-xxxx</a>
+                    <a href="#">邮箱：service@mall.com</a>
+                    <a href="#">工作时间：9:00-18:00</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 商场首页. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 切换标签页
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab-item');
+            const panes = document.querySelectorAll('.tab-pane');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            panes.forEach(pane => pane.classList.remove('active'));
+            
+            tabs[index].classList.add('active');
+            panes[index].classList.add('active');
+        }
+
+        // 数量调整
+        function changeQty(delta) {
+            const input = document.getElementById('quantity');
+            let value = parseInt(input.value) + delta;
+            if (value < 1) value = 1;
+            input.value = value;
+        }
+
+        // 颜色选择
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        // 尺码选择
+        document.querySelectorAll('.size-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.size-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        // 缩略图切换
+        document.querySelectorAll('.thumbnail').forEach(thumb => {
+            thumb.addEventListener('click', function() {
+                document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 加入购物车
+        function addToCart() {
+            alert('已成功加入购物车！');
+            window.location.href = 'cart.html';
+        }
+
+        // 立即购买
+        function buyNow() {
+            alert('正在跳转到结算页面...');
+        }
+    </script>
+</body>
+</html>

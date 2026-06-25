@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商场首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f6f8;
+            color: #333;
+        }
+
+        /* 顶部工具栏 */
+        .top-bar {
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 10px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .top-bar-content {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-bar a {
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .top-bar a:hover {
+            color: #1a8bcc;
+        }
+
+        /* 搜索导航区 */
+        .header {
+            background: #fff;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a8bcc;
+            cursor: pointer;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 50px 12px 20px;
+            border: 2px solid #1a8bcc;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #1a8bcc;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #1578b0;
+        }
+
+        /* 导航菜单 */
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-item {
+            position: relative;
+            cursor: pointer;
+            padding: 10px 0;
+        }
+
+        .nav-item > a {
+            color: #333;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-item:hover > a {
+            color: #1a8bcc;
+        }
+
+        /* 下拉菜单 */
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #fff;
+            min-width: 150px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .nav-item:hover .dropdown {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dropdown a {
+            display: block;
+            padding: 12px 20px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .dropdown a:hover {
+            background: #f5f6f8;
+            color: #1a8bcc;
+        }
+
+        /* Banner轮播 */
+        .banner-section {
+            margin: 30px 0;
+        }
+
+        .banner-container {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .banner-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .banner-slide.active {
+            opacity: 1;
+        }
+
+        .banner-slide:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .banner-slide:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .banner-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .indicator.active {
+            background: #fff;
+            width: 30px;
+            border-radius: 6px;
+        }
+
+        .banner-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.8);
+            color: #333;
+            border: none;
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+
+        .banner-arrow:hover {
+            background: #fff;
+        }
+
+        .banner-arrow.prev {
+            left: 20px;
+        }
+
+        .banner-arrow.next {
+            right: 20px;
+        }
+
+        /* 分类快捷入口 */
+        .category-section {
+            margin: 40px 0;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 20px;
+        }
+
+        .category-item {
+            background: #fff;
+            padding: 30px 20px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .category-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(26,139,204,0.2);
+        }
+
+        .category-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .category-name {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 热门推荐 */
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 40px 0 20px;
+            color: #333;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .product-price {
+            color: #e64340;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .product-sales {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* 楼层推荐 */
+        .floor-section {
+            margin: 40px 0;
+        }
+
+        .floor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .floor-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .view-more {
+            color: #1a8bcc;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .view-more:hover {
+            text-decoration: underline;
+        }
+
+        /* 页脚 */
+        .footer {
+            background: #333;
+            color: #fff;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+
+        .footer-section h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .footer-section a {
+            display: block;
+            color: #ccc;
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #1a8bcc;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #555;
+            margin-top: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部工具栏 -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-content">
+                <a href="login.html">登录</a>
+                <a href="#">注册</a>
+                <a href="orders.html">我的订单</a>
+                <a href="cart.html">购物车</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 搜索导航区 -->
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo" onclick="window.location.href='mall-homepage.html'">🛍️ 商场</div>
+                <div class="search-box">
+                    <input type="text" placeholder="搜索商品...">
+                    <button class="search-btn">搜索</button>
+                </div>
+                <div class="nav-menu">
+                    <div class="nav-item">
+                        <a href="#">首页</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">女装</a>
+                        <div class="dropdown">
+                            <a href="#">连衣裙</a>
+                            <a href="#">T恤</a>
+                            <a href="#">衬衫</a>
+                            <a href="#">外套</a>
+                        </div>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">男装</a>
+                        <div class="dropdown">
+                            <a href="#">T恤</a>
+                            <a href="#">衬衫</a>
+                            <a href="#">夹克</a>
+                        </div>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">数码</a>
+                        <div class="dropdown">
+                            <a href="#">手机</a>
+                            <a href="#">电脑</a>
+                            <a href="#">平板</a>
+                        </div>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">家居</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">美妆</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner轮播 -->
+    <div class="container">
+        <div class="banner-section">
+            <div class="banner-container">
+                <div class="banner-slide active">夏季大促 全场5折起</div>
+                <div class="banner-slide">新品上市 限时优惠</div>
+                <div class="banner-slide">品牌特卖 低至3折</div>
+                
+                <button class="banner-arrow prev" onclick="changeBanner(-1)">❮</button>
+                <button class="banner-arrow next" onclick="changeBanner(1)">❯</button>
+                
+                <div class="banner-indicators">
+                    <div class="indicator active" onclick="goToBanner(0)"></div>
+                    <div class="indicator" onclick="goToBanner(1)"></div>
+                    <div class="indicator" onclick="goToBanner(2)"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分类快捷入口 -->
+        <div class="category-section">
+            <div class="category-grid">
+                <div class="category-item" onclick="alert('跳转到女装分类')">
+                    <div class="category-icon">👗</div>
+                    <div class="category-name">女装</div>
+                </div>
+                <div class="category-item" onclick="alert('跳转到男装分类')">
+                    <div class="category-icon">👔</div>
+                    <div class="category-name">男装</div>
+                </div>
+                <div class="category-item" onclick="alert('跳转到数码分类')">
+                    <div class="category-icon">📱</div>
+                    <div class="category-name">数码</div>
+                </div>
+                <div class="category-item" onclick="alert('跳转到家居分类')">
+                    <div class="category-icon">🏠</div>
+                    <div class="category-name">家居</div>
+                </div>
+                <div class="category-item" onclick="alert('跳转到美妆分类')">
+                    <div class="category-icon">💄</div>
+                    <div class="category-name">美妆</div>
+                </div>
+                <div class="category-item" onclick="alert('跳转到运动分类')">
+                    <div class="category-icon">⚽</div>
+                    <div class="category-name">运动</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 热门推荐 -->
+        <h2 class="section-title">🔥 热门推荐</h2>
+        <div class="product-grid">
+            <div class="product-card" onclick="window.location.href='product-detail.html?id=1'">
+                <div class="product-image">商品图片</div>
+                <div class="product-info">
+                    <div class="product-title">时尚连衣裙夏季新款</div>
+                    <div class="product-price">¥199</div>
+                    <div class="product-sales">已售 2345件</div>
+                </div>
+            </div>
+            <div class="product-card" onclick="window.location.href='product-detail.html?id=2'">
+                <div class="product-image">商品图片</div>
+                <div class="product-info">
+                    <div class="product-title">男士休闲T恤短袖</div>
+                    <div class="product-price">¥89</div>
+                    <div class="product-sales">已售 1876件</div>
+                </div>
+            </div>
+            <div class="product-card" onclick="window.location.href='product-detail.html?id=3'">
+                <div class="product-image">商品图片</div>
+                <div class="product-info">
+                    <div class="product-title">智能手机5G全网通</div>
+                    <div class="product-price">¥2999</div>
+                    <div class="product-sales">已售 987件</div>
+                </div>
+            </div>
+            <div class="product-card" onclick="window.location.href='product-detail.html?id=4'">
+                <div class="product-image">商品图片</div>
+                <div class="product-info">
+                    <div class="product-title">无线蓝牙耳机降噪</div>
+                    <div class="product-price">¥299</div>
+                    <div class="product-sales">已售 3421件</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 女装楼层 -->
+        <div class="floor-section">
+            <div class="floor-header">
+                <h2 class="floor-title">👗 女装精选</h2>
+                <a href="#" class="view-more">查看更多 ></a>
+            </div>
+            <div class="product-grid">
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=5'">
+                    <div class="product-image">商品图片</div>
+                    <div class="product-info">
+                        <div class="product-title">雪纺衬衫女士上衣</div>
+                        <div class="product-price">¥129</div>
+                        <div class="product-sales">已售 1543件</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=6'">
+                    <div class="product-image">商品图片</div>
+                    <div class="product-info">
+                        <div class="product-title">高腰牛仔裤修身</div>
+                        <div class="product-price">¥159</div>
+                        <div class="product-sales">已售 2109件</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=7'">
+                    <div class="product-image">商品图片</div>
+                    <div class="product-info">
+                        <div class="product-title">防晒衣轻薄透气</div>
+                        <div class="product-price">¥79</div>
+                        <div class="product-sales">已售 3256件</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=8'">
+                    <div class="product-image">商品图片</div>
+                    <div class="product-info">
+                        <div class="product-title">运动鞋女款跑步鞋</div>
+                        <div class="product-price">¥249</div>
+                        <div class="product-sales">已售 1876件</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数码楼层 -->
+        <div class="floor-section">
+            <div class="floor-header">
+                <h2 class="floor-title">📱 数码专区</h2>
+                <a href="#" class="view-more">查看更多 ></a>
+            </div>
+            <div class="product-grid">
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=9'">
+                    <div class="product-image">商品图片</div>
+                    <div class="product-info">
+                        <div class="product-title">笔记本电脑办公本</div>
+                        <div class="product-price">¥4999</div>
+                        <div class="product-sales">已售 654件</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=10'">
+                    <div class="product-image">商品图片</div>
+                    <div class="product-info">
+                        <div class="product-title">平板电脑学习娱乐</div>
+                        <div class="product-price">¥1999</div>
+                        <div class="product-sales">已售 1234件</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=11'">
+                    <div class="product-image">商品图片</div>
+                    <div class="product-info">
+                        <div class="product-title">智能手表运动手环</div>
+                        <div class="product-price">¥599</div>
+                        <div class="product-sales">已售 2345件</div>
+                    </div>
+                </div>
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=12'">
+                    <div class="product-image">商品图片</div>
+                    <div class="product-info">
+                        <div class="product-title">机械键盘游戏专用</div>
+                        <div class="product-price">¥399</div>
+                        <div class="product-sales">已售 1567件</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>关于我们</h3>
+                    <a href="#">公司简介</a>
+                    <a href="#">联系我们</a>
+                    <a href="#">加入我们</a>
+                </div>
+                <div class="footer-section">
+                    <h3>帮助中心</h3>
+                    <a href="#">购物指南</a>
+                    <a href="#">支付方式</a>
+                    <a href="#">配送说明</a>
+                </div>
+                <div class="footer-section">
+                    <h3>售后服务</h3>
+                    <a href="#">退换货政策</a>
+                    <a href="#">退款说明</a>
+                    <a href="#">常见问题</a>
+                </div>
+                <div class="footer-section">
+                    <h3>联系方式</h3>
+                    <a href="#">客服热线：400-xxx-xxxx</a>
+                    <a href="#">邮箱：service@mall.com</a>
+                    <a href="#">工作时间：9:00-18:00</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 商场首页. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Banner轮播功能
+        let currentBanner = 0;
+        const banners = document.querySelectorAll('.banner-slide');
+        const indicators = document.querySelectorAll('.indicator');
+
+        function changeBanner(direction) {
+            banners[currentBanner].classList.remove('active');
+            indicators[currentBanner].classList.remove('active');
+            
+            currentBanner += direction;
+            if (currentBanner >= banners.length) currentBanner = 0;
+            if (currentBanner < 0) currentBanner = banners.length - 1;
+            
+            banners[currentBanner].classList.add('active');
+            indicators[currentBanner].classList.add('active');
+        }
+
+        function goToBanner(index) {
+            banners[currentBanner].classList.remove('active');
+            indicators[currentBanner].classList.remove('active');
+            
+            currentBanner = index;
+            
+            banners[currentBanner].classList.add('active');
+            indicators[currentBanner].classList.add('active');
+        }
+
+        // 自动轮播
+        setInterval(() => {
+            changeBanner(1);
+        }, 3000);
+    </script>
+</body>
+</html>

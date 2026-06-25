@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 商场首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            width: 900px;
+            min-height: 550px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* 左侧装饰区 */
+        .login-banner {
+            background: linear-gradient(135deg, #1a8bcc 0%, #0d6b9e 100%);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .banner-logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+            z-index: 1;
+        }
+
+        .banner-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            z-index: 1;
+        }
+
+        .banner-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            text-align: center;
+            line-height: 1.6;
+            z-index: 1;
+        }
+
+        .banner-features {
+            margin-top: 40px;
+            z-index: 1;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* 右侧表单区 */
+        .login-form-section {
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-header {
+            margin-bottom: 40px;
+        }
+
+        .form-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .form-subtitle {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #1a8bcc;
+            box-shadow: 0 0 0 3px rgba(26,139,204,0.1);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .remember-me input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            color: #1a8bcc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .forgot-password:hover {
+            color: #1578b0;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #1a8bcc;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .btn-login:hover {
+            background: #1578b0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26,139,204,0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e8e8e8;
+        }
+
+        .divider span {
+            padding: 0 15px;
+        }
+
+        .social-login {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .social-btn {
+            padding: 12px;
+            border: 2px solid #e8e8e8;
+            background: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .social-btn:hover {
+            border-color: #1a8bcc;
+            background: #f5f6f8;
+        }
+
+        .social-icon {
+            font-size: 20px;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #1a8bcc;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 5px;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                width: 90%;
+            }
+
+            .login-banner {
+                display: none;
+            }
+
+            .login-form-section {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- 左侧装饰区 -->
+        <div class="login-banner">
+            <div class="banner-logo">🛍️</div>
+            <div class="banner-title">欢迎回来</div>
+            <div class="banner-subtitle">
+                登录后享受更多优惠<br>
+                发现心仪好物，开启购物之旅
+            </div>
+            
+            <div class="banner-features">
+                <div class="feature-item">
+                    <div class="feature-icon">✓</div>
+                    <span>海量商品，品质保证</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">✓</div>
+                    <span>极速物流，快速送达</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">✓</div>
+                    <span>优质售后，无忧购物</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">✓</div>
+                    <span>会员专享，更多优惠</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧表单区 -->
+        <div class="login-form-section">
+            <div class="form-header">
+                <h2 class="form-title">账号登录</h2>
+                <p class="form-subtitle">请输入您的账号信息以继续</p>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">手机号/邮箱</label>
+                    <input type="text" class="form-input" placeholder="请输入手机号或邮箱" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-input" placeholder="请输入密码" required>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox">
+                        <span>记住我</span>
+                    </label>
+                    <a href="#" class="forgot-password">忘记密码？</a>
+                </div>
+
+                <button type="submit" class="btn-login">登 录</button>
+            </form>
+
+            <div class="divider">
+                <span>其他登录方式</span>
+            </div>
+
+            <div class="social-login">
+                <button class="social-btn" onclick="socialLogin('wechat')">
+                    <span class="social-icon">💬</span>
+                    <span>微信</span>
+                </button>
+                <button class="social-btn" onclick="socialLogin('qq')">
+                    <span class="social-icon">🐧</span>
+                    <span>QQ</span>
+                </button>
+                <button class="social-btn" onclick="socialLogin('weibo')">
+                    <span class="social-icon">📱</span>
+                    <span>微博</span>
+                </button>
+            </div>
+
+            <div class="register-link">
+                还没有账号？<a href="#">立即注册</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 处理登录
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const inputs = form.querySelectorAll('.form-input');
+            const username = inputs[0].value;
+            const password = inputs[1].value;
+
+            // 模拟登录验证
+            if (username && password) {
+                // 显示加载状态
+                const btn = form.querySelector('.btn-login');
+                const originalText = btn.textContent;
+                btn.textContent = '登录中...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    alert('登录成功！');
+                    window.location.href = 'mall-homepage.html';
+                }, 1500);
+            }
+        }
+
+        // 社交登录
+        function socialLogin(platform) {
+            const platformNames = {
+                'wechat': '微信',
+                'qq': 'QQ',
+                'weibo': '微博'
+            };
+            alert(`正在使用${platformNames[platform]}登录...`);
+        }
+
+        // 忘记密码
+        document.querySelector('.forgot-password').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('请联系客服重置密码\n客服热线：400-xxx-xxxx');
+        });
+
+        // 注册链接
+        document.querySelector('.register-link a').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('跳转到注册页面');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f6f8;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 顶部导航 */
+        .top-bar {
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 10px 0;
+        }
+
+        .top-bar-content {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-bar a {
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .top-bar a:hover {
+            color: #1a8bcc;
+        }
+
+        .header {
+            background: #fff;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a8bcc;
+            cursor: pointer;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 50px 12px 20px;
+            border: 2px solid #1a8bcc;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #1a8bcc;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #1578b0;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-item > a {
+            color: #333;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-item:hover > a {
+            color: #1a8bcc;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            background: #fff;
+            padding: 30px 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #1a8bcc;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            color: #333;
+        }
+
+        /* 订单筛选标签 */
+        .order-tabs {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .tab-list {
+            display: flex;
+            gap: 30px;
+        }
+
+        .tab-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-item.active {
+            color: #1a8bcc;
+            border-bottom-color: #1a8bcc;
+            font-weight: bold;
+        }
+
+        .tab-item:hover {
+            color: #1a8bcc;
+        }
+
+        /* 订单列表 */
+        .order-list {
+            margin-bottom: 40px;
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f5f6f8;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .order-info {
+            display: flex;
+            gap: 30px;
+            font-size: 14px;
+        }
+
+        .order-info-item {
+            color: #666;
+        }
+
+        .order-info-item span {
+            color: #333;
+            margin-left: 5px;
+        }
+
+        .order-status {
+            color: #1a8bcc;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .order-status.completed {
+            color: #52c41a;
+        }
+
+        .order-status.cancelled {
+            color: #999;
+        }
+
+        .order-body {
+            padding: 20px;
+        }
+
+        .order-item {
+            display: grid;
+            grid-template-columns: 100px 1fr 120px 100px 100px;
+            gap: 20px;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f5f6f8;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-image {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .item-details h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .item-specs {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .item-price {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .item-qty {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .item-total {
+            color: #e64340;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-top: 1px solid #f5f6f8;
+            background: #fafafa;
+        }
+
+        .order-total {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .order-total strong {
+            color: #e64340;
+            font-size: 24px;
+            margin-left: 10px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            border-color: #1a8bcc;
+            color: #1a8bcc;
+        }
+
+        .btn-primary {
+            background: #1a8bcc;
+            color: #fff;
+            border-color: #1a8bcc;
+        }
+
+        .btn-primary:hover {
+            background: #1578b0;
+            color: #fff;
+        }
+
+        /* 空订单提示 */
+        .empty-orders {
+            text-align: center;
+            padding: 80px 20px;
+            background: #fff;
+            border-radius: 8px;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .empty-text {
+            font-size: 18px;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        .btn-go-shopping {
+            display: inline-block;
+            padding: 12px 40px;
+            background: #1a8bcc;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .btn-go-shopping:hover {
+            background: #1578b0;
+        }
+
+        /* 页脚 */
+        .footer {
+            background: #333;
+            color: #fff;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+
+        .footer-section h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .footer-section a {
+            display: block;
+            color: #ccc;
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #1a8bcc;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #555;
+            margin-top: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部工具栏 -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-content">
+                <a href="login.html">登录</a>
+                <a href="#">注册</a>
+                <a href="orders.html">我的订单</a>
+                <a href="cart.html">购物车</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 搜索导航区 -->
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo" onclick="window.location.href='mall-homepage.html'">🛍️ 商场</div>
+                <div class="search-box">
+                    <input type="text" placeholder="搜索商品...">
+                    <button class="search-btn">搜索</button>
+                </div>
+                <div class="nav-menu">
+                    <div class="nav-item">
+                        <a href="mall-homepage.html">首页</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">女装</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">男装</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">数码</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">家居</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">美妆</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <div class="container">
+            <h1>📦 我的订单</h1>
+        </div>
+    </div>
+
+    <!-- 订单筛选标签 -->
+    <div class="container">
+        <div class="order-tabs">
+            <div class="tab-list">
+                <div class="tab-item active" onclick="switchTab(this, 'all')">全部订单</div>
+                <div class="tab-item" onclick="switchTab(this, 'pending')">待付款</div>
+                <div class="tab-item" onclick="switchTab(this, 'shipping')">待发货</div>
+                <div class="tab-item" onclick="switchTab(this, 'received')">待收货</div>
+                <div class="tab-item" onclick="switchTab(this, 'completed')">已完成</div>
+            </div>
+        </div>
+
+        <!-- 订单列表 -->
+        <div class="order-list">
+            <!-- 订单1 -->
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <div class="order-info-item">订单号：<span>202606240001</span></div>
+                        <div class="order-info-item">下单时间：<span>2026-06-24 10:30:25</span></div>
+                    </div>
+                    <div class="order-status">待付款</div>
+                </div>
+                
+                <div class="order-body">
+                    <div class="order-item">
+                        <div class="item-image">商品图</div>
+                        <div class="item-details">
+                            <h3>时尚连衣裙夏季新款女士气质修身显瘦长裙</h3>
+                            <div class="item-specs">颜色：白色；尺码：M</div>
+                        </div>
+                        <div class="item-price">¥199</div>
+                        <div class="item-qty">x1</div>
+                        <div class="item-total">¥199</div>
+                    </div>
+                    
+                    <div class="order-item">
+                        <div class="item-image">商品图</div>
+                        <div class="item-details">
+                            <h3>男士休闲T恤短袖圆领上衣</h3>
+                            <div class="item-specs">颜色：黑色；尺码：L</div>
+                        </div>
+                        <div class="item-price">¥89</div>
+                        <div class="item-qty">x2</div>
+                        <div class="item-total">¥178</div>
+                    </div>
+                </div>
+                
+                <div class="order-footer">
+                    <div class="order-total">
+                        共3件商品，合计：<strong>¥377</strong>
+                    </div>
+                    <div class="order-actions">
+                        <button class="btn" onclick="cancelOrder(this)">取消订单</button>
+                        <button class="btn btn-primary" onclick="payOrder(this)">立即付款</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 订单2 -->
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <div class="order-info-item">订单号：<span>202606230002</span></div>
+                        <div class="order-info-item">下单时间：<span>2026-06-23 15:20:10</span></div>
+                    </div>
+                    <div class="order-status">待收货</div>
+                </div>
+                
+                <div class="order-body">
+                    <div class="order-item">
+                        <div class="item-image">商品图</div>
+                        <div class="item-details">
+                            <h3>无线蓝牙耳机降噪运动耳机</h3>
+                            <div class="item-specs">颜色：白色</div>
+                        </div>
+                        <div class="item-price">¥299</div>
+                        <div class="item-qty">x1</div>
+                        <div class="item-total">¥299</div>
+                    </div>
+                </div>
+                
+                <div class="order-footer">
+                    <div class="order-total">
+                        共1件商品，合计：<strong>¥299</strong>
+                    </div>
+                    <div class="order-actions">
+                        <button class="btn" onclick="viewLogistics()">查看物流</button>
+                        <button class="btn btn-primary" onclick="confirmReceive(this)">确认收货</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 订单3 -->
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <div class="order-info-item">订单号：<span>202606200003</span></div>
+                        <div class="order-info-item">下单时间：<span>2026-06-20 09:15:30</span></div>
+                    </div>
+                    <div class="order-status completed">已完成</div>
+                </div>
+                
+                <div class="order-body">
+                    <div class="order-item">
+                        <div class="item-image">商品图</div>
+                        <div class="item-details">
+                            <h3>智能手机5G全网通</h3>
+                            <div class="item-specs">颜色：黑色；内存：128GB</div>
+                        </div>
+                        <div class="item-price">¥2999</div>
+                        <div class="item-qty">x1</div>
+                        <div class="item-total">¥2999</div>
+                    </div>
+                </div>
+                
+                <div class="order-footer">
+                    <div class="order-total">
+                        共1件商品，合计：<strong>¥2999</strong>
+                    </div>
+                    <div class="order-actions">
+                        <button class="btn" onclick="viewOrderDetail()">查看详情</button>
+                        <button class="btn" onclick="reviewProduct()">评价</button>
+                        <button class="btn btn-primary" onclick="buyAgain()">再次购买</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>关于我们</h3>
+                    <a href="#">公司简介</a>
+                    <a href="#">联系我们</a>
+                    <a href="#">加入我们</a>
+                </div>
+                <div class="footer-section">
+                    <h3>帮助中心</h3>
+                    <a href="#">购物指南</a>
+                    <a href="#">支付方式</a>
+                    <a href="#">配送说明</a>
+                </div>
+                <div class="footer-section">
+                    <h3>售后服务</h3>
+                    <a href="#">退换货政策</a>
+                    <a href="#">退款说明</a>
+                    <a href="#">常见问题</a>
+                </div>
+                <div class="footer-section">
+                    <h3>联系方式</h3>
+                    <a href="#">客服热线：400-xxx-xxxx</a>
+                    <a href="#">邮箱：service@mall.com</a>
+                    <a href="#">工作时间：9:00-18:00</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 商场首页. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 切换订单标签
+        function switchTab(element, status) {
+            document.querySelectorAll('.tab-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            // 这里可以根据状态筛选订单
+            console.log('切换到：', status);
+        }
+
+        // 取消订单
+        function cancelOrder(btn) {
+            if (confirm('确定要取消这个订单吗？')) {
+                alert('订单已取消');
+                const orderCard = btn.closest('.order-card');
+                orderCard.querySelector('.order-status').textContent = '已取消';
+                orderCard.querySelector('.order-status').classList.add('cancelled');
+                btn.parentElement.innerHTML = '<button class="btn" onclick="deleteOrder()">删除订单</button>';
+            }
+        }
+
+        // 支付订单
+        function payOrder(btn) {
+            alert('正在跳转到支付页面...');
+            setTimeout(() => {
+                alert('支付成功！');
+                const orderCard = btn.closest('.order-card');
+                orderCard.querySelector('.order-status').textContent = '待发货';
+                btn.parentElement.innerHTML = '<button class="btn" onclick="viewOrderDetail()">查看详情</button>';
+            }, 1000);
+        }
+
+        // 查看物流
+        function viewLogistics() {
+            alert('物流信息：\n\n2026-06-23 16:00 已发货\n2026-06-24 08:30 到达中转站\n2026-06-24 14:20 派送中');
+        }
+
+        // 确认收货
+        function confirmReceive(btn) {
+            if (confirm('确认已收到商品吗？')) {
+                alert('确认收货成功！');
+                const orderCard = btn.closest('.order-card');
+                orderCard.querySelector('.order-status').textContent = '已完成';
+                orderCard.querySelector('.order-status').classList.add('completed');
+                btn.parentElement.innerHTML = '<button class="btn" onclick="viewOrderDetail()">查看详情</button><button class="btn" onclick="reviewProduct()">评价</button>';
+            }
+        }
+
+        // 查看订单详情
+        function viewOrderDetail() {
+            alert('查看订单详情');
+        }
+
+        // 评价商品
+        function reviewProduct() {
+            alert('跳转到评价页面');
+        }
+
+        // 再次购买
+        function buyAgain() {
+            alert('已将商品加入购物车');
+            window.location.href = 'cart.html';
+        }
+
+        // 删除订单
+        function deleteOrder() {
+            if (confirm('确定要删除这个订单吗？')) {
+                event.target.closest('.order-card').remove();
+            }
+        }
+    </script>
+</body>
+</html>
